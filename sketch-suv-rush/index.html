@@ -290,11 +290,11 @@ const show=(id,on)=>$(id).hidden=!on, text=(id,t)=>{if($(id).textContent!==t)$(i
 let tt;const toast=(s,ms=900)=>{$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>$('toast').style.opacity=0,ms)};
 function setMode(m){mode=m;show('menu',m==='menu');show('stop',m==='pause');show('over',m==='over');show('hud',m==='play'||m==='pause');show('pad',m==='play');hum()}
 function clear(){items.forEach(i=>S.remove(i.o));items=[]}
-function start(){clear();lane=0;z=0;v=14;run=score=coins=boost=boosting=shake=safe=0;life=3;next=37;stage=0;lastFree=0;for(const x of[-65,-102,-139,-176,-213])spawn(x);setTime('Day');setMode('play');toast('Go!')}
+function start(){clear();lane=0;z=0;v=22;run=score=coins=boost=boosting=shake=safe=0;life=3;next=37;stage=0;lastFree=0;for(const x of[-65,-102,-139,-176,-213])spawn(x);setTime('Day');setMode('play');toast('Go!')}
 const steer=d=>{if(mode==='play'){const n=clamp(lane+d,-1,1);if(n!==lane){lane=n;beep(260,.05,.03)}}}; // +1 is right
 function useBoost(){if(mode!=='play'||boosting>0)return;if(boost<1){toast('Collect coins to fill boost');return}boosting=3.5;boost=0;toast('Boost! Nothing can stop you',1300);beep(200,.5,.09,900)}
 function spawn(x0=-215){ // a row always leaves one lane open, next to the last open one
- const free=clamp(lastFree+Math.floor(Math.random()*3)-1,-1,1);lastFree=free;const others=[-1,0,1].filter(l=>l!==free),two=Math.random()<min(.75,.25+run/3500);
+ const free=clamp(lastFree+Math.floor(Math.random()*3)-1,-1,1);lastFree=free;const others=[-1,0,1].filter(l=>l!==free),two=Math.random()<min(.75,.25+run/6000);
  const pick=two?others:[others[Math.floor(Math.random()*2)]];
  for(const l of pick){const k=KINDS[Math.floor(Math.random()*KINDS.length)],o=k[0].clone();o.position.set(x0-Math.random()*3,0,-l*LANE);S.add(o);items.push({o,len:k[1],w:k[2],l})}
  if(Math.random()<.8){for(let i=0;i<5;i++){const o=new T.Mesh(coinG,goldM);o.position.set(x0+i*2.6,.95,-free*LANE);o.castShadow=true;S.add(o);items.push({o,coin:1})}}
@@ -308,12 +308,12 @@ function finish(){const s=Math.floor(score),rec=s>best;if(rec){best=s;try{localS
 const NAMES=['Day','Sunset','Night'];
 function step(dt){
  if(mode==='pause')return;time+=dt;safe=max(0,safe-dt);shake=max(0,shake-dt);
- const cruise=min(43,16.5+run*.0085),want=mode==='play'?cruise*(boosting>0?1.45:1):mode==='menu'?(still?0:14):0;
+ const cruise=min(67,27+run*.0125),want=mode==='play'?cruise*(boosting>0?1.45:1):mode==='menu'?(still?0:14):0;
  v+=(want-v)*min(1,dt*(mode==='over'?2.5:1.3));dist+=v*dt;
- const pz=z;z+=(-lane*LANE-z)*(1-Math.exp(-dt*9));const vz=(z-pz)/max(dt,.001);
+ const pz=z;z+=(-lane*LANE-z)*(1-Math.exp(-dt*12));const vz=(z-pz)/max(dt,.001);
  if(mode==='play'){run+=v*dt;score+=v*dt*.4*(boosting>0?2:1);boosting=max(0,boosting-dt);
-  next-=max(0,v-FLOW)*dt;if(next<=0){spawn();next=24+v*.95}
-  const st=Math.floor(run/900);if(st!==stage){stage=st;const n=NAMES[st%3];setTime(n);toast(n==='Day'?'Sunrise':n,1200)}}
+  next-=max(0,v-FLOW)*dt;if(next<=0){spawn();next=26+v*.98}
+  const st=Math.floor(run/1500);if(st!==stage){stage=st;const n=NAMES[st%3];setTime(n);toast(n==='Day'?'Sunrise':n,1200)}}
  for(const i of items){const p=i.o.position;p.x+=(v-(mode==='over'&&!i.k?0:FLOW))*dt*(1);
   if(i.k){i.k.y-=14*dt;p.y+=i.k.y*dt;p.z+=i.k.z*dt;i.o.rotation.y+=i.k.r*dt;i.o.rotation.x+=i.k.r*.6*dt;if(p.y<-6)i.dead=1;continue}
   if(i.coin){i.o.rotation.y=time*4+p.x*.2;if(mode==='play'&&abs(p.x)<2.6&&abs(p.z-z)<1.5){i.dead=1;coins++;score+=10;if(boosting<=0){const f=boost>=1;boost=min(1,boost+.07);if(!f&&boost>=1)toast('Boost ready!')}beep(880,.12,.06,1320)}}
@@ -333,10 +333,10 @@ function step(dt){
  const az=mix(2.42+(still?0:.25*sin(time*.25)),0,k),el=mix(.2,.36,k),D=mix(base,tall?10.6:9.2,k),j=shake*.35;
  cam.position.set(cos(az)*cos(el)*D+mix(0,1.2,k),.85+sin(el)*D+j*sin(time*71),sin(az)*cos(el)*D+z*mix(1,.72,k)+j*sin(time*53));
  look3.set(mix(0,-9,k),mix(.85,.6,k),z*mix(1,.72,k));cam.lookAt(look3);
- const f=mix(32,tall?62:50,k)+(boosting>0?6*min(1,boosting):0);if(abs(f-cam.fov)>.02){cam.fov=f;cam.updateProjectionMatrix()}
+ const f=mix(32,tall?62:50,k)+k*(mode==='play'?clamp((v-25)*.22,0,14):0);if(abs(f-cam.fov)>.02){cam.fov=f;cam.updateProjectionMatrix()}
  sky.position.copy(cam.position);
  if(mode==='play'){text('score',String(Math.floor(score)));text('info',`${coins} coins`);text('kmh',`${Math.round(v*3.6)} km/h`);text('life','♥'.repeat(life)||' ');$('boost').firstElementChild.style.transform=`scaleX(${boosting>0?boosting/3.5:boost})`;}
- if(osc){const t=actx.currentTime;osc.forEach((o,i)=>o.frequency.setTargetAtTime((34+v*2.6)*(i?1.51:1),t,.08))}}
+ if(osc){const t=actx.currentTime;osc.forEach((o,i)=>o.frequency.setTargetAtTime((38+v*1.9)*(i?1.51:1),t,.08))}}
 
 /* ---------- sound ---------- */
 let actx,osc,eng,mute=false;
