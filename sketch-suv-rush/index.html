@@ -5,7 +5,10 @@
 <meta property="og:title" content="Sketch SUV rush">
 <meta property="og:description" content="Dodge traffic, collect coins and beat your best score.">
 <meta name="theme-color" content="#a9d3e6">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;800&display=swap">
 <style>
 :root{color-scheme:light;--ink:#1d2a2c;--panel:#fffdf6;--line:#c9cdbf;--hot:#c8361d;--gold:#ffc62e}
@@ -16,7 +19,7 @@ body{margin:0;background:#a9d3e6;color:var(--ink);font:500 16px/1.4 Overpass,sys
 #view{position:fixed;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #1673c9;outline-offset:2px}
-.card{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(440px,calc(100% - 20px));background:var(--panel);border-radius:16px;padding:16px;box-shadow:0 6px 24px #0004}
+.card{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100% - 20px));background:var(--panel);border-radius:16px;padding:16px;box-shadow:0 6px 24px #0004}
 h1,h2{margin:0;font-size:clamp(28px,7vw,38px);line-height:1.05;font-weight:800}
 .card p{margin:8px 0 12px}
 .go{width:100%;min-height:54px;border:0;border-radius:11px;background:var(--hot);color:#fff;font-weight:800;font-size:20px}
@@ -24,14 +27,14 @@ h1,h2{margin:0;font-size:clamp(28px,7vw,38px);line-height:1.05;font-weight:800}
 #paint{display:flex;justify-content:space-between;margin-bottom:14px}
 #paint button{width:44px;height:44px;border-radius:50%;border:4px solid var(--panel);box-shadow:0 0 0 1px var(--line)}
 #paint button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
-#hud{position:fixed;left:10px;right:10px;top:10px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+#hud{position:fixed;left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px;align-items:flex-start;pointer-events:none}
 .chip{white-space:nowrap;flex:none;background:var(--panel);border-radius:12px;padding:7px 12px 5px;box-shadow:0 2px 10px #0003;font-variant-numeric:tabular-nums}
 #score{display:block;font-weight:800;font-size:28px;line-height:1.05}
 #life{color:var(--hot);font-size:21px;line-height:1.1;letter-spacing:2px}
 #hud button{pointer-events:auto;height:46px;min-width:46px;border:0;border-radius:12px;background:var(--panel);box-shadow:0 2px 10px #0003;padding:0 10px;font-size:15px}
 #hud svg{width:24px;height:24px;display:block;fill:var(--ink)}
 .sp{flex:1}
-#pad{position:fixed;left:10px;right:10px;bottom:14px;display:flex;gap:10px;justify-content:space-between;max-width:640px;margin:auto}
+#pad{position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:space-between;max-width:640px;margin:auto}
 #pad button{height:78px;flex:1;border:0;border-radius:18px;background:#fffdf6d9;box-shadow:0 3px 12px #0003;display:grid;place-items:center}
 #pad button:active{background:#fff}
 #pad svg{width:34px;height:34px}
@@ -44,7 +47,7 @@ h1,h2{margin:0;font-size:clamp(28px,7vw,38px);line-height:1.05;font-weight:800}
 #res b{display:block;font-size:26px;line-height:1.1}
 </style></head><body>
 <canvas id="view" aria-label="3D driving game"></canvas><div id="hit"></div>
-<div id="hud" hidden><div class="chip"><b id="score">0</b><span id="info">0 coins</span></div><div class="chip"><div id="life" role="img" aria-label="Lives"></div><span id="kmh"></span></div><div class="sp"></div><button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path id="wave" d="M16 8q4 4 0 8M18.500 5q7 7 0 14" fill="none" stroke="#1d2a2c" stroke-width="2"/></svg></button><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
+<div id="hud" hidden><div class="chip"><b id="score">0</b><span id="info">0 coins</span></div><div class="chip"><div id="life" role="img" aria-label="Lives"></div><span id="kmh"></span></div><div class="sp"></div><button id="fs" aria-label="Full screen" hidden><svg viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6" fill="none" stroke="#1d2a2c" stroke-width="2.4"/></svg></button><button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path id="wave" d="M16 8q4 4 0 8M18.500 5q7 7 0 14" fill="none" stroke="#1d2a2c" stroke-width="2"/></svg></button><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
 <div id="toast" role="status"></div>
 <div id="pad" hidden>
  <button id="left" aria-label="Move left"><svg viewBox="0 0 24 24"><path d="M16 3 6 12l10 9z" fill="#1d2a2c"/></svg></button>
@@ -226,7 +229,7 @@ for(let i=0;i<4;i++){const g=new T.Group(),W=M(['#f0d9a8','#e8e3d2','#d99a72','#
 movers.forEach(o=>o.userData.x=o.position.x);
 
 /* ---------- light and sky ---------- */
-const sun=new T.DirectionalLight('#fff',3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.025;Object.assign(sun.shadow.camera,{left:-22,right:22,top:20,bottom:-20,near:1,far:90});sun.target.position.set(-9,0,0);S.add(sun,sun.target);
+const sun=new T.DirectionalLight('#fff',3);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0004;sun.shadow.normalBias=.025;Object.assign(sun.shadow.camera,{left:-22,right:22,top:20,bottom:-20,near:1,far:90});sun.target.position.set(-9,0,0);S.add(sun,sun.target);
 const hemi=new T.HemisphereLight('#fff','#777',1);S.add(hemi);
 const skyU={a:{value:new T.Color()},b:{value:new T.Color()},c:{value:new T.Color()},d:{value:new T.Vector3()},k:{value:1}};
 const skyM=new T.ShaderMaterial({uniforms:skyU,side:T.BackSide,depthWrite:false,fog:false,vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -238,14 +241,14 @@ const sky=new T.Mesh(new T.SphereGeometry(600,32,20),skyM);S.add(sky);
 const pm=new T.PMREMGenerator(R),envS=new T.Scene();envS.add(new T.Mesh(new T.SphereGeometry(50,32,20),skyM));
 const box=new T.Mesh(new T.PlaneGeometry(50,9),new T.MeshBasicMaterial({color:'#fff',side:T.DoubleSide}));box.position.set(0,24,22);box.lookAt(0,0,0);envS.add(box);
 const beams=[-.7,.7].map(z=>{const l=new T.SpotLight('#fff1d2',0,60,.42,.7,1.4);l.position.set(-2.3,.85,z);l.target.position.set(-14,-.4,z*1.6);body.add(l,l.target);return l});
-let env,night=false;
+let env,night=false,beamsOff=false;
 const TIMES={Day:{a:'#2f7fc4',b:'#b9dced',c:'#7c8a5c',d:[-9,17,13],sun:'#fff3dc',si:3.4,hi:.75,e:1,ex:.95,k:1,box:2,l:.7,t:.5,b2:0,h:1},
  Sunset:{a:'#4b6fa5',b:'#ffb574',c:'#6d5a45',d:[-17,6.5,10],sun:'#ffb066',si:3.6,hi:.55,e:.9,ex:.95,k:1.3,box:1.5,l:3,t:1.6,b2:30,h:.75},
  Night:{a:'#0a1430',b:'#24355c',c:'#10151c',d:[13,13,13],sun:'#a9c0ff',si:1.5,hi:.7,e:.75,ex:1.1,k:.12,box:1.2,l:7,t:1.6,b2:150,h:.16}};
 function setTime(n){const t=TIMES[n];night=n==='Night';document.body.classList.toggle('night',night);
  skyU.a.value.set(t.a);skyU.b.value.set(t.b);skyU.c.value.set(t.c);skyU.d.value.set(...t.d);skyU.k.value=t.k;
  S.fog=new T.Fog(t.b,50,205);sun.color.set(t.sun);sun.intensity=t.si;sun.position.set(...t.d).multiplyScalar(1.8);sun.position.x-=9;hemi.intensity=t.hi;hemi.color.set(t.b);hemi.groundColor.set(t.c);
- lamp.emissiveIntensity=t.l;tail.emissiveIntensity=t.t;beams.forEach(b=>b.intensity=t.b2);R.toneMappingExposure=t.ex;
+ lamp.emissiveIntensity=t.l;tail.emissiveIntensity=t.t;beams.forEach(b=>{b.intensity=t.b2;b.visible=t.b2>0&&!beamsOff});R.toneMappingExposure=t.ex;
  hillM.forEach(([m,c],i)=>{m.color.copy(c).multiplyScalar(t.h).lerp(new T.Color(t.b),i?.25:.5)});
  box.material.color.setScalar(t.box);if(env)env.dispose();R.toneMapping=T.NoToneMapping;env=pm.fromScene(envS,.02);R.toneMapping=T.ACESFilmicToneMapping;S.environment=env.texture;
  S.traverse(o=>{if(o.material&&'envMapIntensity'in o.material)o.material.envMapIntensity=([paint,glass,chrome,alloy].includes(o.material)?1:.3)*t.e})}
@@ -281,6 +284,12 @@ function auto(){const g=new T.Group(),y=G('#f2b705'),n=G('#2c7a45');prism([[-1.2
 const KINDS=[hatch('#2e6da8'),hatch('#e8e6dd'),hatch('#6d7f3a'),truck('#e07a1f','#24618a'),truck('#2b8a63','#c9a227'),bus('#b8432f'),bus('#2c6f86'),auto(),auto()].map(k=>{join(k[0]);return k});
 const goldM=M('#ffc21f',{metalness:.75,roughness:.28,emissive:'#c07a00',emissiveIntensity:.45,side:T.FrontSide});
 const coinG=new T.CylinderGeometry(.42,.42,.1,28);coinG.rotateZ(PI/2);
+
+/* ---------- streaks of air that grow with speed ---------- */
+const airN=44,airM=new T.MeshBasicMaterial({color:'#fff',transparent:true,opacity:0,depthWrite:false,fog:false}),air=new T.InstancedMesh(new T.BoxGeometry(1,.022,.022),airM,airN),airP=[...Array(airN)].map((_,i)=>[Math.random()*90-80,.4+Math.random()*5,(i%2?1:-1)*(3+Math.random()*7)]),airX=new T.Matrix4();
+air.frustumCulled=false;S.add(air);
+function wind(dt){const s=mode==='play'?clamp((v-32)/60,0,1)+(boosting>0?.35:0):0;airM.opacity=.1+.38*min(1,s);air.visible=s>.01;if(!air.visible)return;const len=3+9*s;
+ airP.forEach((p,i)=>{p[0]+=v*1.25*dt;if(p[0]>12)p[0]-=92;airX.makeScale(len,1,1).setPosition(p[0],p[1],z*.7+p[2]);air.setMatrixAt(i,airX)});air.instanceMatrix.needsUpdate=true}
 
 /* ---------- game ---------- */
 const LANE=3.6, FLOW=8; // lane width in metres, traffic speed in m/s
@@ -350,7 +359,14 @@ const still=matchMedia('(prefers-reduced-motion:reduce)').matches,look3=new T.Ve
 $('paint').innerHTML=[['Red','#c8361d'],['Yellow','#e9a90c'],['Blue','#1c5fae'],['Green','#2f5d46'],['White','#e9ebe8'],['Black','#1b1e20']].map(([n,c],i)=>`<button aria-label="${n}" data-c="${c}" aria-pressed="${!i}" style="background:${c}"></button>`).join('');
 $('paint').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const o of $('paint').children)o.setAttribute('aria-pressed',o===b);paint.color.set(b.dataset.c)};
 const on=(id,f)=>$(id).onclick=()=>{f();document.activeElement?.blur()};
-const go=()=>{audio();start()},menu=()=>{clear();lane=0;safe=0;setTime('Day');setMode('menu')},pause=()=>{if(mode==='play')setMode('pause')},resume=()=>{audio();setMode('play')};
+// full screen starts from the tap on Play; iPhones don't offer it to web pages, so the button stays hidden there
+const root=document.documentElement,fsAsk=root.requestFullscreen||root.webkitRequestFullscreen,fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);let fsAt=-1e4;
+const fsCan=!!fsAsk&&(document.fullscreenEnabled||document.webkitFullscreenEnabled)!==false;
+function full(){if(!fsCan||fsOn())return;fsAt=performance.now();try{const p=fsAsk.call(root,{navigationUI:'hide'});p&&p.catch&&p.catch(()=>{})}catch(e){}}
+function fsChange(){show('fs',fsCan&&!fsOn());size();if(!fsOn())pause()}
+for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,fsChange);
+show('fs',fsCan);on('fs',full);
+const go=()=>{full();audio();start()},menu=()=>{clear();lane=0;safe=0;setTime('Day');setMode('menu')},pause=()=>{if(mode==='play')setMode('pause')},resume=()=>{full();audio();setMode('play')};
 on('play',go);on('again',go);on('garage',menu);on('quit',menu);on('resume',resume);on('pause',pause);
 on('snd',()=>{mute=!mute;$('snd').setAttribute('aria-pressed',!mute);$('wave').style.display=mute?'none':'';hum()});
 for(const[id,f]of[['left',()=>steer(-1)],['right',()=>steer(1)],['boost',useBoost]]){$(id).onpointerdown=e=>{e.preventDefault();f()};$(id).onclick=e=>{if(e.detail===0)f()}}
@@ -359,13 +375,16 @@ cv.onpointermove=e=>{if(!sw)return;const d=e.clientX-sw.x;if(abs(d)>32){steer(Ma
 cv.onpointerup=e=>{if(sw&&!sw.m)steer(e.clientX<innerWidth/2?-1:1);sw=null};cv.onpointercancel=()=>sw=null;
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(mode==='play'){if(!e.repeat&&(k==='arrowleft'||k==='a'))steer(-1);else if(!e.repeat&&(k==='arrowright'||k==='d'))steer(1);else if(k===' '||k==='arrowup'){if(!e.repeat)useBoost()}else if(k==='p'||k==='escape'){pause();return}else return;e.preventDefault()}
  else if(k==='enter'||k===' '){if(e.target.closest?.('button'))return;e.preventDefault();mode==='pause'?resume():go()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});addEventListener('blur',pause);
-let base=10,tall=false,pr=min(devicePixelRatio,2);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});addEventListener('blur',()=>{if(performance.now()-fsAt>1500)pause()});
+let base=10,tall=false,pr=min(devicePixelRatio,1.75),level=0;
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(pr);R.setSize(w,h,false);cam.aspect=w/h;tall=w<h;const hf=2*Math.atan(Math.tan(16*PI/180)*cam.aspect);base=max(9.5,2.75/Math.tan(hf/2)+1.4);cam.setViewOffset(w,h,0,h*.1,w,h);cam.updateProjectionMatrix()}
 addEventListener('resize',size);setTime('Day');size();
 let last=0,slow=0,cnt=0,live=true;
-function loop(t){if(!live)return;const raw=(t-last)/1000||0,dt=min(.05,raw);last=t;step(dt);R.render(S,cam);
- if(raw<.3){slow+=raw;if(++cnt===50){if(slow/50>.026&&pr>.8){pr=max(.8,pr*.8);size()}slow=cnt=0}} // sharper on fast phones, lighter on slow ones
+// real time is split into small steps, so a slow phone draws fewer frames but the car still covers the same road
+function advance(t){for(t=min(t,.4);t>0;t-=1/30)step(min(t,1/30));}
+function lighter(){level++;if(level===2){sun.castShadow=false}else if(level===4){beams.forEach(b=>b.visible=false);beamsOff=true}pr=max(.6,pr*.78);size()}
+function loop(t){if(!live)return;const raw=(t-last)/1000||0;last=t;advance(raw);R.render(S,cam);
+ if(raw<1){slow+=raw;cnt++;if(cnt>=24||slow>1.2){if(slow/cnt>.021&&level<5)lighter();slow=cnt=0}}
  requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 }}
